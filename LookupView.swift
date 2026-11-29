@@ -2,22 +2,30 @@ import SwiftUI
 
 // tab 1; type a number, check it, see the last number checked
 struct LookupView: View {
-    // shared list from ContentView (binding so we can add to it)
-    @Binding var history: [PhoneResult]
+    let store: PhoneHistoryStore
     // what the user typed
     @State private var phone = ""
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+    private let lookupService = PhoneLookupService()
+
+    private var isInputEmpty: Bool {
+        phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         NavigationSplitView {
             List {
                 // intro sentence under the title (clear background so it is not in a card)
-                Text("Paste a number from your Recents or a text to see who it belongs to and whether it looks risky.")
+                Text("Check a number’s validity and available carrier and line details.")
                     .foregroundStyle(.secondary)
                     .listRowBackground(Color.clear)
 
-                Section("Phone Number") {
+                Section {
                     TextField("(555) 010-0000", text: $phone)
                         .font(.title3)
+                        .disabled(isLoading)
+                        .submitLabel(.search)
                         // pressing return also checks the number
                         .onSubmit {
                             checkNumber()
@@ -27,22 +35,38 @@ struct LookupView: View {
                     Button {
                         checkNumber()
                     } label: {
-                        Text("Check Number")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 8) {
+                            if isLoading {
+                                ProgressView()
+                                    .tint(.white)
+                                    .accessibilityHidden(true)
+                            }
+                            Text(isLoading ? "Checking Number…" : "Check Number")
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
                     }
                     // cannot check an empty number
-                    .disabled(phone.isEmpty)
+                    .disabled(isLoading || isInputEmpty)
                     // whole row turns blue (gray while the text field is empty)
-                    .listRowBackground(phone.isEmpty ? Color.gray : brandBlue)
+                    .listRowBackground(isLoading || isInputEmpty ? Color.gray : brandBlue)
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(RiskLevel.high.color)
+                    }
+                } header: {
+                    Text("Phone Number")
+                } footer: {
+                    Text("Numbers without + use the US default. For other countries, enter + and the country code.")
                 }
 
                 // newest number shows up here, tap it to see the result
-                if let newest = history.first {
+                if let newest = store.history.first {
                     Section("Last Checked") {
                         NavigationLink {
-                            ResultView(result: newest)
+                            ResultView(result: newest, store: store)
                         } label: {
                             NumberRow(result: newest)
                         }
@@ -54,25 +78,37 @@ struct LookupView: View {
         }
     }
 
-    // adds the new result to the top of the list
+    // validate before starting a request and leave the input available for retries
+    @MainActor
     func checkNumber() {
-        let result = lookUp(phone)
-        history.insert(result, at: 0)
-        // clear the text field for the next number
-        phone = ""
-    }
+        guard !isLoading else { return }
+        errorMessage = nil
 
-    // for backend: replace this with the real numverify lookup + risk check
-    // rn it just returns a placeholder so the screens can be tested
-    func lookUp(_ number: String) -> PhoneResult {
-        return PhoneResult(
-            number: number, location: "Unknown", lineType: "Unknown",
-            carrier: "Unknown", country: "Unknown", risk: .low,
-            reasons: ["Not checked yet (numverify lookup is not connected)"])
+        let input: PhoneLookupInput
+        do {
+            input = try PhoneLookupInput(phone)
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
+
+        isLoading = true
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                let response = try await lookupService.lookup(input)
+                let result = PhoneResult(response: response, submittedNumber: input.number)
+                if store.insert(result) {
+                    phone = ""
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
     }
 }
 
 #Preview {
-    @Previewable @State var history = PhoneResult.samples()
-    LookupView(history: $history)
+    @Previewable @State var store = PhoneHistoryStore.preview()
+    LookupView(store: store)
 }

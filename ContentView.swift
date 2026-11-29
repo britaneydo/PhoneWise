@@ -1,31 +1,38 @@
 import SwiftUI
 
 struct ContentView: View {
-    // list of every number we checked (newest first), shared with all 3 tabs
-    @State private var history = PhoneResult.samples()
+    let store: PhoneHistoryStore
 
     var body: some View {
         TabView {
-            LookupView(history: $history)
+            LookupView(store: store)
                 .tabItem {
                     Label("Lookup", systemImage: "magnifyingglass")
                 }
 
-            HistoryView(history: $history)
+            HistoryView(store: store)
                 .tabItem {
                     Label("History", systemImage: "clock")
                 }
 
-            ReportedView(history: history)
+            ReportedView(store: store)
                 .tabItem {
                     Label("Reported", systemImage: "flag")
                 }
         }
         // makes buttons, links and the selected tab blue
         .tint(brandBlue)
+        .alert("Storage Problem", isPresented: Binding(
+            get: { store.errorMessage != nil },
+            set: { if !$0 { store.errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) { store.errorMessage = nil }
+        } message: {
+            Text(store.errorMessage ?? "")
+        }
     }
 }
 
 #Preview {
-    ContentView()
+    ContentView(store: .preview())
 }
