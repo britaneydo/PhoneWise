@@ -102,10 +102,10 @@ class PhoneResult: Identifiable {
     var reportIdentity: String? {
         guard isValid, let number = internationalNumber, number.hasPrefix("+") else { return nil }
         let digits = number.utf8.dropFirst()
+        // 48 through 57 are the ascii values for 0 through 9
         guard (7...15).contains(digits.count), digits.first != 48,
               digits.allSatisfy({ (48...57).contains($0) }) else { return nil }
         return number
-        // 48-57 in ASCII values are 0-9
     }
 
     // format the display without changing the number used for reports or storage

@@ -1,10 +1,13 @@
 import SwiftUI
+import UIKit
 
-// tab 1; type a number, check it, see the last number checked
+// tab 1; type a number, check it, see recent lookups
 struct LookupView: View {
     let store: PhoneHistoryStore
     // what the user typed
     @State private var phone = ""
+    // country code picked in the dropdown next to the number
+    @State private var country = PhoneLookupCountry.us
     @State private var isLoading = false
     @State private var errorMessage: String?
     private let lookupService = PhoneLookupService()
@@ -22,14 +25,42 @@ struct LookupView: View {
                     .listRowBackground(Color.clear)
 
                 Section {
-                    TextField("(555) 010-0000", text: $phone)
-                        .font(.title3)
-                        .disabled(isLoading)
-                        .submitLabel(.search)
-                        // pressing return also checks the number
-                        .onSubmit {
-                            checkNumber()
+                    HStack {
+                        // country code dropdown (+1, +44, ...)
+                        Picker("Country Code", selection: $country) {
+                            ForEach(PhoneLookupCountry.supported, id: \.self) { option in
+                                Text(option.callingCode).tag(option)
+                            }
                         }
+                        .pickerStyle(.menu)
+                        .labelsHidden()
+                        .fixedSize()
+                        .disabled(isLoading)
+
+                        TextField(country == .us ? "(555) 010-0000" : "National phone number", text: $phone)
+                            .font(.title3)
+                            .disabled(isLoading)
+                            .submitLabel(.search)
+                            // pressing return also checks the number
+                            .onSubmit {
+                                checkNumber()
+                            }
+                    }
+
+                    // fills the text field with whatever number the user copied
+                    Button {
+                        if let copied = UIPasteboard.general.string {
+                            phone = copied
+                            errorMessage = nil
+                        }
+                    } label: {
+                        Label("Paste from Clipboard", systemImage: "doc.on.clipboard")
+                            .font(.subheadline)
+                            // blue link like the mockup
+                            .foregroundStyle(brandBlue)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .disabled(isLoading)
 
                     // big blue button only lights up blue if user types a num
                     Button {
@@ -59,16 +90,19 @@ struct LookupView: View {
                 } header: {
                     Text("Phone Number")
                 } footer: {
-                    Text("Numbers without + use the US default. For other countries, enter + and the country code.")
+                    Text("Choose a country code for national numbers. A number starting with + uses its own country code.")
                 }
 
-                // newest number shows up here, tap it to see the result
-                if let newest = store.history.first {
-                    Section("Last Checked") {
-                        NavigationLink {
-                            ResultView(result: newest, store: store)
-                        } label: {
-                            NumberRow(result: newest)
+                // 3 newest numbers show up here, tap one to see the result
+                // (the full list is in the History tab)
+                if !store.history.isEmpty {
+                    Section("Recent") {
+                        ForEach(store.history.prefix(3)) { result in
+                            NavigationLink {
+                                ResultView(result: result, store: store)
+                            } label: {
+                                NumberRow(result: result)
+                            }
                         }
                     }
                 }
@@ -86,7 +120,7 @@ struct LookupView: View {
 
         let input: PhoneLookupInput
         do {
-            input = try PhoneLookupInput(phone)
+            input = try PhoneLookupInput(phone, country: country)
         } catch {
             errorMessage = error.localizedDescription
             return

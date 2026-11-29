@@ -9,7 +9,8 @@ Developed as a group project for CPSC 411 – IOS App Programming at California 
 ## Features
 
 - Real-time phone number lookup using the Numverify API.
-- Support for US and international phone numbers.
+- Country code picker and clipboard paste for national and international phone numbers.
+- Quick access to the three most recent saved lookups.
 - Phone number validation and carrier information.
 - Three color-coded result classifications:
   - Blue — Valid Number
@@ -24,10 +25,10 @@ Developed as a group project for CPSC 411 – IOS App Programming at California 
 
 | Screen | Description |
 |---|---|
-| Lookup | Enter a phone number and access the most recent lookup. |
+| Lookup | Enter or paste a phone number and access the three most recent saved lookups. |
 | Result | View the validation status, available number information, and lookup findings. |
 | History | View and delete previous phone number lookups. |
-| Reported | View and manage personally flagged phone numbers. |
+| Reported | View and manage personally flagged phone numbers and their report dates. |
 
 ## Technologies Used
 
@@ -53,7 +54,7 @@ The original application mockups were created using Figma.
 
 PhoneWise communicates with the Numverify API through asynchronous HTTPS requests using Swift's URLSession. Incoming JSON responses are decoded and converted into the application's data model.
 
-Phone numbers are normalized and checked for acceptable formatting before an API request is made. The application supports domestic US numbers and international numbers beginning with a country calling code and a plus sign.
+Phone numbers are normalized and checked for acceptable formatting before an API request is made. Choose a country in the picker for a national number, using its normal national format. Typed or pasted international numbers beginning with `+` and a country calling code use that code instead of the picker.
 
 ### Persistent Data Storage
 

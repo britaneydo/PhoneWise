@@ -76,8 +76,9 @@ struct NumberRow: View {
                 Text("\(result.displayRegion) · \(result.displayLineType)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                // date the user reported it, like "Reported 11/16/2026"
                 if let reportedAt {
-                    Text("Reported \(reportedAt.formatted(date: .abbreviated, time: .omitted))")
+                    Text("Reported \(reportedAt.formatted(date: .numeric, time: .omitted))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

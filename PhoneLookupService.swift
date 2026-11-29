@@ -1,11 +1,30 @@
 import Foundation
 
+struct PhoneLookupCountry: Hashable {
+    let callingCode: String
+    let regionCode: String
+
+    static let us = Self(callingCode: "+1", regionCode: "US")
+    static let supported: [Self] = [
+        .us,
+        Self(callingCode: "+44", regionCode: "GB"),
+        Self(callingCode: "+52", regionCode: "MX"),
+        Self(callingCode: "+61", regionCode: "AU"),
+        Self(callingCode: "+63", regionCode: "PH"),
+        Self(callingCode: "+81", regionCode: "JP"),
+        Self(callingCode: "+82", regionCode: "KR"),
+        Self(callingCode: "+84", regionCode: "VN"),
+        Self(callingCode: "+86", regionCode: "CN"),
+        Self(callingCode: "+91", regionCode: "IN")
+    ]
+}
+
 struct PhoneLookupInput {
     let number: String
     let countryCode: String?
 
     // strip common formatting before asking the api to validate the number
-    init(_ input: String) throws {
+    init(_ input: String, country: PhoneLookupCountry = .us) throws {
         let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "().-"))
         let normalized = input.trimmingCharacters(in: .whitespacesAndNewlines)
             .components(separatedBy: separators).joined()
@@ -20,9 +39,10 @@ struct PhoneLookupInput {
             guard (7...15).contains(digits.count), digits.first != "0" else {
                 throw PhoneLookupError.invalidInput
             }
+            // a number with its own calling code takes precedence over the picker
             number = normalized
             countryCode = nil
-        } else {
+        } else if country == .us {
             switch digits.count {
             case 10:
                 number = digits
@@ -31,8 +51,14 @@ struct PhoneLookupInput {
             default:
                 throw PhoneLookupError.invalidInput
             }
-            // only domestic input uses the us default
-            countryCode = "US"
+            countryCode = country.regionCode
+        } else {
+            guard (7...15).contains(digits.count), !digits.hasPrefix("00") else {
+                throw PhoneLookupError.invalidInput
+            }
+            // keep the national trunk prefix and let numverify apply the selected country's rules
+            number = digits
+            countryCode = country.regionCode
         }
     }
 }
