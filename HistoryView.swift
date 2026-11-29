@@ -62,7 +62,15 @@ struct ReportedView: View {
                                 HStack {
                                     Image(systemName: "flag")
                                         .foregroundStyle(RiskLevel.high.color)
-                                    NumberRow(result: result)
+                                    VStack(alignment: .leading) {
+                                        NumberRow(result: result)
+                                        // date the user reported it, like "Reported 11/16/2026"
+                                        if let date = result.reportedDate {
+                                            Text("Reported \(date.formatted(date: .numeric, time: .omitted))")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
                                 }
                             }
                         }

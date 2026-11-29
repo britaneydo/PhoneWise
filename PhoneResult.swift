@@ -95,8 +95,19 @@ class PhoneResult: Identifiable {
     var risk: RiskLevel
     // reasons shown under "What we checked" / "Why we flagged this number"
     var reasons: [String]
+    // when the user tapped Report Number (nil = not reported)
+    var reportedDate: Date?
+
     // true once the user taps Report Number
-    var isReported = false
+    // setting it to true saves today's date, setting it to false clears it
+    var isReported: Bool {
+        get {
+            reportedDate != nil
+        }
+        set {
+            reportedDate = newValue ? Date() : nil
+        }
+    }
 
     init(number: String, location: String, lineType: String, carrier: String,
          country: String, risk: RiskLevel, reasons: [String]) {

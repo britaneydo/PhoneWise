@@ -6,6 +6,11 @@ struct LookupView: View {
     @Binding var history: [PhoneResult]
     // what the user typed
     @State private var phone = ""
+    // country code picked in the dropdown next to the number
+    @State private var countryCode = "+1"
+
+    // country codes in the dropdown
+    let countryCodes = ["+1", "+44", "+52", "+61", "+63", "+81", "+82", "+84", "+86", "+91"]
 
     var body: some View {
         NavigationSplitView {
@@ -16,12 +21,39 @@ struct LookupView: View {
                     .listRowBackground(Color.clear)
 
                 Section("Phone Number") {
-                    TextField("(555) 010-0000", text: $phone)
-                        .font(.title3)
-                        // pressing return also checks the number
-                        .onSubmit {
-                            checkNumber()
+                    HStack {
+                        // country code dropdown (+1, +44, ...)
+                        Picker("Country Code", selection: $countryCode) {
+                            ForEach(countryCodes, id: \.self) { code in
+                                Text(code)
+                            }
                         }
+                        .pickerStyle(.menu)
+                        // hide the "Country Code" text so only the +1 shows
+                        .labelsHidden()
+                        .fixedSize()
+
+                        TextField("(555) 010-0000", text: $phone)
+                            .font(.title3)
+                            .keyboardType(.phonePad)
+                            // pressing return also checks the number
+                            .onSubmit {
+                                checkNumber()
+                            }
+                    }
+
+                    // fills the text field with whatever number the user copied
+                    Button {
+                        if let copied = UIPasteboard.general.string {
+                            phone = copied
+                        }
+                    } label: {
+                        Label("Paste from Clipboard", systemImage: "doc.on.clipboard")
+                            .font(.subheadline)
+                            // blue link like the mockup
+                            .foregroundStyle(brandBlue)
+                            .frame(maxWidth: .infinity)
+                    }
 
                     // big blue button only lights up blue if user types a num
                     Button {
@@ -38,13 +70,16 @@ struct LookupView: View {
                     .listRowBackground(phone.isEmpty ? Color.gray : brandBlue)
                 }
 
-                // newest number shows up here, tap it to see the result
-                if let newest = history.first {
-                    Section("Last Checked") {
-                        NavigationLink {
-                            ResultView(result: newest)
-                        } label: {
-                            NumberRow(result: newest)
+                // 3 newest numbers show up here, tap one to see the result
+                // (the full list is in the History tab)
+                if !history.isEmpty {
+                    Section("Recent") {
+                        ForEach(history.prefix(3)) { result in
+                            NavigationLink {
+                                ResultView(result: result)
+                            } label: {
+                                NumberRow(result: result)
+                            }
                         }
                     }
                 }
@@ -56,7 +91,8 @@ struct LookupView: View {
 
     // adds the new result to the top of the list
     func checkNumber() {
-        let result = lookUp(phone)
+        // put the country code in front, like "+1 (555) 010-0000"
+        let result = lookUp("\(countryCode) \(phone)")
         history.insert(result, at: 0)
         // clear the text field for the next number
         phone = ""
