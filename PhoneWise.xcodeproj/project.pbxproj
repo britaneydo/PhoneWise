@@ -1,0 +1,230 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A41100000000000000000028 /* PhoneHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000027 /* PhoneHistoryStore.swift */; };
+		A4110000000000000000000B /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000001 /* ContentView.swift */; };
+		A4110000000000000000000C /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000002 /* HistoryView.swift */; };
+		A4110000000000000000000D /* LookupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000003 /* LookupView.swift */; };
+		A4110000000000000000000E /* PhoneResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000004 /* PhoneResult.swift */; };
+		A4110000000000000000000F /* PhoneWiseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000005 /* PhoneWiseApp.swift */; };
+		A41100000000000000000010 /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000006 /* ResultView.swift */; };
+		A41100000000000000000025 /* PhoneLookupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A41100000000000000000024 /* PhoneLookupService.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A41100000000000000000027 /* PhoneHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneHistoryStore.swift; sourceTree = "<group>"; };
+		A41100000000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A41100000000000000000002 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		A41100000000000000000003 /* LookupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookupView.swift; sourceTree = "<group>"; };
+		A41100000000000000000004 /* PhoneResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneResult.swift; sourceTree = "<group>"; };
+		A41100000000000000000005 /* PhoneWiseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWiseApp.swift; sourceTree = "<group>"; };
+		A41100000000000000000006 /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
+		A41100000000000000000016 /* PhoneWise.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = PhoneWise.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A41100000000000000000024 /* PhoneLookupService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneLookupService.swift; sourceTree = "<group>"; };
+		A41100000000000000000026 /* PhoneWise.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = PhoneWise.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A41100000000000000000018 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A41100000000000000000014 = {
+			isa = PBXGroup;
+			children = (
+				A41100000000000000000001 /* ContentView.swift */,
+				A41100000000000000000002 /* HistoryView.swift */,
+				A41100000000000000000003 /* LookupView.swift */,
+				A41100000000000000000004 /* PhoneResult.swift */,
+				A41100000000000000000005 /* PhoneWiseApp.swift */,
+				A41100000000000000000006 /* ResultView.swift */,
+				A41100000000000000000024 /* PhoneLookupService.swift */,
+				A41100000000000000000027 /* PhoneHistoryStore.swift */,
+				A41100000000000000000026 /* PhoneWise.xcconfig */,
+				A41100000000000000000015 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A41100000000000000000015 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A41100000000000000000016 /* PhoneWise.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A4110000000000000000001A /* PhoneWise */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A4110000000000000000001F /* Build configuration list for PBXNativeTarget "PhoneWise" */;
+			buildPhases = (
+				A41100000000000000000017 /* Sources */,
+				A41100000000000000000018 /* Frameworks */,
+				A41100000000000000000019 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PhoneWise;
+			productName = PhoneWise;
+			productReference = A41100000000000000000016 /* PhoneWise.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A4110000000000000000001B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+			};
+			buildConfigurationList = A4110000000000000000001E /* Build configuration list for PBXProject "PhoneWise" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A41100000000000000000014;
+			productRefGroup = A41100000000000000000015 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A4110000000000000000001A /* PhoneWise */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A41100000000000000000019 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A41100000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4110000000000000000000B /* ContentView.swift in Sources */,
+				A4110000000000000000000C /* HistoryView.swift in Sources */,
+				A4110000000000000000000D /* LookupView.swift in Sources */,
+				A4110000000000000000000E /* PhoneResult.swift in Sources */,
+				A4110000000000000000000F /* PhoneWiseApp.swift in Sources */,
+				A41100000000000000000010 /* ResultView.swift in Sources */,
+				A41100000000000000000025 /* PhoneLookupService.swift in Sources */,
+				A41100000000000000000028 /* PhoneHistoryStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A41100000000000000000020 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A41100000000000000000021 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A41100000000000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A41100000000000000000026 /* PhoneWise.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "PhoneWise-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cpsc411.PhoneWise;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A41100000000000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A41100000000000000000026 /* PhoneWise.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "PhoneWise-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.cpsc411.PhoneWise;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A4110000000000000000001E /* Build configuration list for PBXProject "PhoneWise" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A41100000000000000000020 /* Debug */,
+				A41100000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A4110000000000000000001F /* Build configuration list for PBXNativeTarget "PhoneWise" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A41100000000000000000022 /* Debug */,
+				A41100000000000000000023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A4110000000000000000001B /* Project object */;
+}

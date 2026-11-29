@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Xcode user data
+xcuserdata/
+*.xcuserstate
+
+# Xcode build output
+/DerivedData/
+/build/
+*.xcarchive/
+*.xcresult/
+
+# Local Numverify credential
+/Numverify.local.xcconfig

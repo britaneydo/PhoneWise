@@ -1,41 +1,46 @@
 import SwiftUI
+import UIKit
 
-// tab 1; type a number, check it, see the last number checked
+// tab 1; type a number, check it, see recent lookups
 struct LookupView: View {
-    // shared list from ContentView (binding so we can add to it)
-    @Binding var history: [PhoneResult]
+    let store: PhoneHistoryStore
     // what the user typed
     @State private var phone = ""
     // country code picked in the dropdown next to the number
-    @State private var countryCode = "+1"
+    @State private var country = PhoneLookupCountry.us
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+    private let lookupService = PhoneLookupService()
 
-    // country codes in the dropdown
-    let countryCodes = ["+1", "+44", "+52", "+61", "+63", "+81", "+82", "+84", "+86", "+91"]
+    private var isInputEmpty: Bool {
+        phone.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
         NavigationSplitView {
             List {
                 // intro sentence under the title (clear background so it is not in a card)
-                Text("Paste a number from your Recents or a text to see who it belongs to and whether it looks risky.")
+                Text("Check a number’s validity and available carrier and line details.")
                     .foregroundStyle(.secondary)
                     .listRowBackground(Color.clear)
 
-                Section("Phone Number") {
+                Section {
                     HStack {
                         // country code dropdown (+1, +44, ...)
-                        Picker("Country Code", selection: $countryCode) {
-                            ForEach(countryCodes, id: \.self) { code in
-                                Text(code)
+                        Picker("Country Code", selection: $country) {
+                            ForEach(PhoneLookupCountry.supported, id: \.self) { option in
+                                Text(option.callingCode).tag(option)
                             }
                         }
                         .pickerStyle(.menu)
-                        // hide the "Country Code" text so only the +1 shows
                         .labelsHidden()
                         .fixedSize()
+                        .disabled(isLoading)
 
-                        TextField("(555) 010-0000", text: $phone)
+                        TextField(country == .us ? "(555) 010-0000" : "National phone number", text: $phone)
                             .font(.title3)
-                            .keyboardType(.phonePad)
+                            .disabled(isLoading)
+                            .submitLabel(.search)
                             // pressing return also checks the number
                             .onSubmit {
                                 checkNumber()
@@ -46,6 +51,7 @@ struct LookupView: View {
                     Button {
                         if let copied = UIPasteboard.general.string {
                             phone = copied
+                            errorMessage = nil
                         }
                     } label: {
                         Label("Paste from Clipboard", systemImage: "doc.on.clipboard")
@@ -54,29 +60,46 @@ struct LookupView: View {
                             .foregroundStyle(brandBlue)
                             .frame(maxWidth: .infinity)
                     }
+                    .disabled(isLoading)
 
                     // big blue button only lights up blue if user types a num
                     Button {
                         checkNumber()
                     } label: {
-                        Text("Check Number")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 8) {
+                            if isLoading {
+                                ProgressView()
+                                    .tint(.white)
+                                    .accessibilityHidden(true)
+                            }
+                            Text(isLoading ? "Checking Number…" : "Check Number")
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
                     }
                     // cannot check an empty number
-                    .disabled(phone.isEmpty)
+                    .disabled(isLoading || isInputEmpty)
                     // whole row turns blue (gray while the text field is empty)
-                    .listRowBackground(phone.isEmpty ? Color.gray : brandBlue)
+                    .listRowBackground(isLoading || isInputEmpty ? Color.gray : brandBlue)
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.subheadline)
+                            .foregroundStyle(RiskLevel.high.color)
+                    }
+                } header: {
+                    Text("Phone Number")
+                } footer: {
+                    Text("Choose a country code for national numbers. A number starting with + uses its own country code.")
                 }
 
                 // 3 newest numbers show up here, tap one to see the result
                 // (the full list is in the History tab)
-                if !history.isEmpty {
+                if !store.history.isEmpty {
                     Section("Recent") {
-                        ForEach(history.prefix(3)) { result in
+                        ForEach(store.history.prefix(3)) { result in
                             NavigationLink {
-                                ResultView(result: result)
+                                ResultView(result: result, store: store)
                             } label: {
                                 NumberRow(result: result)
                             }
@@ -89,26 +112,37 @@ struct LookupView: View {
         }
     }
 
-    // adds the new result to the top of the list
+    // validate before starting a request and leave the input available for retries
+    @MainActor
     func checkNumber() {
-        // put the country code in front, like "+1 (555) 010-0000"
-        let result = lookUp("\(countryCode) \(phone)")
-        history.insert(result, at: 0)
-        // clear the text field for the next number
-        phone = ""
-    }
+        guard !isLoading else { return }
+        errorMessage = nil
 
-    // for backend: replace this with the real numverify lookup + risk check
-    // rn it just returns a placeholder so the screens can be tested
-    func lookUp(_ number: String) -> PhoneResult {
-        return PhoneResult(
-            number: number, location: "Unknown", lineType: "Unknown",
-            carrier: "Unknown", country: "Unknown", risk: .low,
-            reasons: ["Not checked yet (numverify lookup is not connected)"])
+        let input: PhoneLookupInput
+        do {
+            input = try PhoneLookupInput(phone, country: country)
+        } catch {
+            errorMessage = error.localizedDescription
+            return
+        }
+
+        isLoading = true
+        Task { @MainActor in
+            defer { isLoading = false }
+            do {
+                let response = try await lookupService.lookup(input)
+                let result = PhoneResult(response: response, submittedNumber: input.number)
+                if store.insert(result) {
+                    phone = ""
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
     }
 }
 
 #Preview {
-    @Previewable @State var history = PhoneResult.samples()
-    LookupView(history: $history)
+    @Previewable @State var store = PhoneHistoryStore.preview()
+    LookupView(store: store)
 }

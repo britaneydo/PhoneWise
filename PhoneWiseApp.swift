@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct PhoneWiseApp: App {
+    @State private var store = PhoneHistoryStore()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(store: store)
         }
     }
 }

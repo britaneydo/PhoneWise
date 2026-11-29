@@ -2,26 +2,25 @@ import SwiftUI
 
 // tab 2; every number checked, newest first
 struct HistoryView: View {
-    // shared list from ContentView (binding so we can delete from it)
-    @Binding var history: [PhoneResult]
+    let store: PhoneHistoryStore
 
     var body: some View {
         NavigationSplitView {
             // group so the title works for both the empty screen and the list
             Group {
-                if history.isEmpty {
+                if store.history.isEmpty {
                     ContentUnavailableView("No Lookups Yet", systemImage: "clock")
                 } else {
                     List {
-                        ForEach(history) { result in
+                        ForEach(store.history) { result in
                             NavigationLink {
-                                ResultView(result: result)
+                                ResultView(result: result, store: store)
                             } label: {
                                 NumberRow(result: result)
                             }
                         }
                         // swipe left on a row to delete it
-                        .onDelete(perform: deleteNumbers(indexes:))
+                        .onDelete(perform: store.deleteHistory(at:))
                     }
                 }
             }
@@ -30,47 +29,27 @@ struct HistoryView: View {
             Text("Select a number")
         }
     }
-
-    // removes the swiped row from the list (a swipe only ever sends one index)
-    func deleteNumbers(indexes: IndexSet) {
-        for index in indexes {
-            history.remove(at: index)
-        }
-    }
 }
 
 // tab 3; only the numbers the user reported
 struct ReportedView: View {
-    let history: [PhoneResult]
-
-    // filter out everything that is not reported
-    var reported: [PhoneResult] {
-        history.filter { $0.isReported }
-    }
+    let store: PhoneHistoryStore
 
     var body: some View {
         NavigationSplitView {
             Group {
-                if reported.isEmpty {
+                if store.reports.isEmpty {
                     ContentUnavailableView("No Reports Yet", systemImage: "flag")
                 } else {
                     List {
-                        ForEach(reported) { result in
+                        ForEach(store.reports) { report in
                             NavigationLink {
-                                ResultView(result: result)
+                                ResultView(result: report.result, store: store)
                             } label: {
                                 HStack {
                                     Image(systemName: "flag")
                                         .foregroundStyle(RiskLevel.high.color)
-                                    VStack(alignment: .leading) {
-                                        NumberRow(result: result)
-                                        // date the user reported it, like "Reported 11/16/2026"
-                                        if let date = result.reportedDate {
-                                            Text("Reported \(date.formatted(date: .numeric, time: .omitted))")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
+                                    NumberRow(result: report.result, reportedAt: report.reportedAt)
                                 }
                             }
                         }
@@ -87,15 +66,22 @@ struct ReportedView: View {
 // one row in the lists; number, where it is from, and the risk level
 struct NumberRow: View {
     let result: PhoneResult
+    var reportedAt: Date? = nil
 
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(result.number)
+                Text(result.displayNumber)
                     .bold()
-                Text("\(result.location) · \(result.lineType)")
+                Text("\(result.displayRegion) · \(result.displayLineType)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                // date the user reported it, like "Reported 11/16/2026"
+                if let reportedAt {
+                    Text("Reported \(reportedAt.formatted(date: .numeric, time: .omitted))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer()
             // colored pill
@@ -114,6 +100,6 @@ struct NumberRow: View {
 }
 
 #Preview {
-    @Previewable @State var history = PhoneResult.samples()
-    HistoryView(history: $history)
+    @Previewable @State var store = PhoneHistoryStore.preview()
+    HistoryView(store: store)
 }
